@@ -2,8 +2,10 @@ import { useParams, Link } from "react-router-dom";
 import { states } from "@/data/states";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SuggestionForm from "@/components/SuggestionForm";
+import SuggestionList from "@/components/SuggestionList";
 import { motion } from "framer-motion";
-import { ArrowLeft, MapPin, Sparkles, Star } from "lucide-react";
+import { ArrowLeft, MapPin, Sparkles, Star, MessageSquarePlus } from "lucide-react";
 
 const StatePage = () => {
   const { slug } = useParams();
@@ -39,21 +41,15 @@ const StatePage = () => {
                 <p className="text-muted-foreground">{state.tagline}</p>
               </div>
             </div>
-
             <div className="mt-4 text-sm text-muted-foreground">
               Capital: <span className="text-foreground font-medium">{state.capital}</span>
             </div>
           </motion.div>
 
           {/* Highlights */}
-          <motion.section
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15 }}
-            className="mt-10"
-          >
+          <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="mt-10">
             <h2 className="flex items-center gap-2 text-xl font-display font-semibold text-foreground mb-4">
-              <Star className="w-5 h-5 text-gold" /> Cultural Highlights
+              <Star className="w-5 h-5 text-secondary" /> Cultural Highlights
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {state.highlights.map((h) => (
@@ -65,12 +61,7 @@ const StatePage = () => {
           </motion.section>
 
           {/* Suggested Activities */}
-          <motion.section
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.25 }}
-            className="mt-10"
-          >
+          <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }} className="mt-10">
             <h2 className="flex items-center gap-2 text-xl font-display font-semibold text-foreground mb-4">
               <Sparkles className="w-5 h-5 text-primary" /> Suggested Activities
             </h2>
@@ -86,11 +77,26 @@ const StatePage = () => {
             </div>
           </motion.section>
 
+          {/* Fan Suggestions */}
+          <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="mt-10">
+            <h2 className="flex items-center gap-2 text-xl font-display font-semibold text-foreground mb-4">
+              <MessageSquarePlus className="w-5 h-5 text-primary" /> Fan Suggestions
+            </h2>
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+              <div className="lg:col-span-2">
+                <SuggestionForm stateSlug={state.slug} />
+              </div>
+              <div className="lg:col-span-3">
+                <SuggestionList stateSlug={state.slug} />
+              </div>
+            </div>
+          </motion.section>
+
           {/* CTA */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 0.4 }}
+            transition={{ delay: 0.5 }}
             className="mt-12 p-8 rounded-2xl bg-card border border-border text-center box-glow"
           >
             <h3 className="font-display font-bold text-foreground text-lg mb-2">

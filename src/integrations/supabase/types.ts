@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      gallery_images: {
+        Row: {
+          caption: string | null
+          created_at: string
+          id: string
+          image_url: string
+          state_slug: string
+          tag: string | null
+          uploaded_by: string | null
+        }
+        Insert: {
+          caption?: string | null
+          created_at?: string
+          id?: string
+          image_url: string
+          state_slug: string
+          tag?: string | null
+          uploaded_by?: string | null
+        }
+        Update: {
+          caption?: string | null
+          created_at?: string
+          id?: string
+          image_url?: string
+          state_slug?: string
+          tag?: string | null
+          uploaded_by?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -105,18 +135,21 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          session_id: string | null
           suggestion_id: string
           user_id: string | null
         }
         Insert: {
           created_at?: string
           id?: string
+          session_id?: string | null
           suggestion_id: string
           user_id?: string | null
         }
         Update: {
           created_at?: string
           id?: string
+          session_id?: string | null
           suggestion_id?: string
           user_id?: string | null
         }

@@ -4,8 +4,9 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SuggestionForm from "@/components/SuggestionForm";
 import SuggestionList from "@/components/SuggestionList";
+import StateGallery from "@/components/StateGallery";
 import { motion } from "framer-motion";
-import { ArrowLeft, MapPin, Sparkles, Star, MessageSquarePlus } from "lucide-react";
+import { ArrowLeft, MapPin, Sparkles, Star, MessageSquarePlus, Images } from "lucide-react";
 
 const StatePage = () => {
   const { slug } = useParams();
@@ -75,6 +76,14 @@ const StatePage = () => {
                 </div>
               ))}
             </div>
+          </motion.section>
+
+          {/* Gallery */}
+          <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mt-10">
+            <h2 className="flex items-center gap-2 text-xl font-display font-semibold text-foreground mb-4">
+              <Images className="w-5 h-5 text-primary" /> Photo Gallery
+            </h2>
+            <StateGallery stateSlug={state.slug} />
           </motion.section>
 
           {/* Fan Suggestions */}

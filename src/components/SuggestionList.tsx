@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { ThumbsUp } from "lucide-react";
 import { motion } from "framer-motion";
 import type { Tables } from "@/integrations/supabase/types";
+import { getSessionId } from "@/lib/session";
 
 const categoryLabels: Record<string, string> = {
   place: "🏛 Place",
@@ -14,29 +15,13 @@ const categoryLabels: Record<string, string> = {
   safety_tip: "🛡 Safety Tip",
 };
 
-// Track votes in localStorage for anonymous users
-const getLocalVotes = (): Set<string> => {
-  try {
-    const stored = localStorage.getItem("peller_votes");
-    return new Set(stored ? JSON.parse(stored) : []);
-  } catch {
-    return new Set();
-  }
-};
-
-const saveLocalVotes = (votes: Set<string>) => {
-  localStorage.setItem("peller_votes", JSON.stringify([...votes]));
-};
-
 const SuggestionList = ({ stateSlug }: { stateSlug: string }) => {
   const [suggestions, setSuggestions] = useState<Tables<"suggestions">[]>([]);
   const [votedIds, setVotedIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("");
 
-  useEffect(() => {
-    setVotedIds(getLocalVotes());
-  }, []);
+  const sessionId = getSessionId();
 
   const fetchData = async () => {
     const { data } = await supabase
@@ -47,6 +32,14 @@ const SuggestionList = ({ stateSlug }: { stateSlug: string }) => {
       .order("upvote_count", { ascending: false });
 
     setSuggestions(data || []);
+
+    // Fetch this session's votes from the DB
+    const { data: myVotes } = await supabase
+      .from("votes")
+      .select("suggestion_id")
+      .eq("session_id", sessionId);
+
+    setVotedIds(new Set((myVotes || []).map((v) => v.suggestion_id)));
     setLoading(false);
   };
 
@@ -58,44 +51,36 @@ const SuggestionList = ({ stateSlug }: { stateSlug: string }) => {
     const hasVoted = votedIds.has(suggestionId);
 
     if (hasVoted) {
-      // Remove vote
       const { error } = await supabase
         .from("votes")
         .delete()
         .eq("suggestion_id", suggestionId)
-        .is("user_id", null);
+        .eq("session_id", sessionId);
 
       if (!error) {
-        const next = new Set(votedIds);
-        next.delete(suggestionId);
-        setVotedIds(next);
-        saveLocalVotes(next);
+        setVotedIds((prev) => { const next = new Set(prev); next.delete(suggestionId); return next; });
         setSuggestions((prev) =>
-          prev.map((s) => (s.id === suggestionId ? { ...s, upvote_count: s.upvote_count - 1 } : s))
+          prev.map((s) => s.id === suggestionId ? { ...s, upvote_count: s.upvote_count - 1 } : s)
         );
       }
     } else {
-      // Add vote
       const { error } = await supabase
         .from("votes")
-        .insert({ suggestion_id: suggestionId, user_id: null });
+        .insert({ suggestion_id: suggestionId, session_id: sessionId, user_id: null });
 
-      if (!error) {
-        const next = new Set(votedIds).add(suggestionId);
-        setVotedIds(next);
-        saveLocalVotes(next);
-        setSuggestions((prev) =>
-          prev.map((s) => (s.id === suggestionId ? { ...s, upvote_count: s.upvote_count + 1 } : s))
-        );
-      } else {
-        toast.error("Could not record vote");
+      if (error) {
+        // unique constraint violation = already voted
+        toast("You already voted for this! 👍");
+        return;
       }
+      setVotedIds((prev) => new Set(prev).add(suggestionId));
+      setSuggestions((prev) =>
+        prev.map((s) => s.id === suggestionId ? { ...s, upvote_count: s.upvote_count + 1 } : s)
+      );
     }
   };
 
-  const filtered = filter
-    ? suggestions.filter((s) => s.category === filter)
-    : suggestions;
+  const filtered = filter ? suggestions.filter((s) => s.category === filter) : suggestions;
 
   if (loading) {
     return <div className="text-center text-muted-foreground text-sm py-8">Loading suggestions...</div>;
@@ -103,7 +88,6 @@ const SuggestionList = ({ stateSlug }: { stateSlug: string }) => {
 
   return (
     <div>
-      {/* Filter chips */}
       <div className="flex flex-wrap gap-2 mb-4">
         <button
           onClick={() => setFilter("")}
@@ -127,9 +111,7 @@ const SuggestionList = ({ stateSlug }: { stateSlug: string }) => {
       </div>
 
       {filtered.length === 0 ? (
-        <p className="text-muted-foreground text-sm text-center py-8">
-          No suggestions yet. Be the first! 🚀
-        </p>
+        <p className="text-muted-foreground text-sm text-center py-8">No suggestions yet. Be the first! 🚀</p>
       ) : (
         <div className="space-y-3">
           {filtered.map((s, i) => (

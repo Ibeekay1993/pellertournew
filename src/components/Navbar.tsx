@@ -1,8 +1,7 @@
 import { Link } from "react-router-dom";
-import { MapPin, Menu, X, LogIn, LogOut, User } from "lucide-react";
+import { MapPin, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useAuth } from "@/hooks/useAuth";
 
 const navLinks = [
   { label: "Home", to: "/" },
@@ -12,7 +11,6 @@ const navLinks = [
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
-  const { user, signOut } = useAuth();
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-xl border-b border-border">
@@ -33,27 +31,6 @@ const Navbar = () => {
               {link.label}
             </Link>
           ))}
-          {user ? (
-            <div className="flex items-center gap-3">
-              <span className="text-xs text-muted-foreground flex items-center gap-1">
-                <User className="w-3.5 h-3.5" />
-                {user.email?.split("@")[0]}
-              </span>
-              <button
-                onClick={() => signOut()}
-                className="px-3 py-1.5 text-xs font-medium rounded-lg border border-border text-muted-foreground hover:text-foreground transition-colors"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          ) : (
-            <Link
-              to="/auth"
-              className="px-4 py-2 text-sm font-semibold rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity flex items-center gap-2"
-            >
-              <LogIn className="w-4 h-4" /> Sign In
-            </Link>
-          )}
         </div>
 
         {/* Mobile toggle */}
@@ -86,22 +63,6 @@ const Navbar = () => {
                   {link.label}
                 </Link>
               ))}
-              {user ? (
-                <button
-                  onClick={() => { signOut(); setOpen(false); }}
-                  className="px-4 py-2 text-sm font-semibold rounded-lg border border-border text-muted-foreground text-center"
-                >
-                  Sign Out
-                </button>
-              ) : (
-                <Link
-                  to="/auth"
-                  onClick={() => setOpen(false)}
-                  className="px-4 py-2 text-sm font-semibold rounded-lg bg-primary text-primary-foreground text-center"
-                >
-                  Sign In
-                </Link>
-              )}
             </div>
           </motion.div>
         )}

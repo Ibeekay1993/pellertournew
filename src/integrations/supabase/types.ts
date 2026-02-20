@@ -53,7 +53,7 @@ export type Database = {
           status: string
           title: string
           upvote_count: number
-          user_id: string
+          user_id: string | null
         }
         Insert: {
           category: string
@@ -66,7 +66,7 @@ export type Database = {
           status?: string
           title: string
           upvote_count?: number
-          user_id: string
+          user_id?: string | null
         }
         Update: {
           category?: string
@@ -79,7 +79,7 @@ export type Database = {
           status?: string
           title?: string
           upvote_count?: number
-          user_id?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -106,19 +106,19 @@ export type Database = {
           created_at: string
           id: string
           suggestion_id: string
-          user_id: string
+          user_id: string | null
         }
         Insert: {
           created_at?: string
           id?: string
           suggestion_id: string
-          user_id: string
+          user_id?: string | null
         }
         Update: {
           created_at?: string
           id?: string
           suggestion_id?: string
-          user_id?: string
+          user_id?: string | null
         }
         Relationships: [
           {

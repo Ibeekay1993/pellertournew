@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
-import { ThumbsUp, MessageCircle } from "lucide-react";
+import { ThumbsUp } from "lucide-react";
 import { motion } from "framer-motion";
 import type { Tables } from "@/integrations/supabase/types";
 
@@ -15,12 +14,29 @@ const categoryLabels: Record<string, string> = {
   safety_tip: "🛡 Safety Tip",
 };
 
+// Track votes in localStorage for anonymous users
+const getLocalVotes = (): Set<string> => {
+  try {
+    const stored = localStorage.getItem("peller_votes");
+    return new Set(stored ? JSON.parse(stored) : []);
+  } catch {
+    return new Set();
+  }
+};
+
+const saveLocalVotes = (votes: Set<string>) => {
+  localStorage.setItem("peller_votes", JSON.stringify([...votes]));
+};
+
 const SuggestionList = ({ stateSlug }: { stateSlug: string }) => {
-  const { user } = useAuth();
   const [suggestions, setSuggestions] = useState<Tables<"suggestions">[]>([]);
-  const [userVotes, setUserVotes] = useState<Set<string>>(new Set());
+  const [votedIds, setVotedIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("");
+
+  useEffect(() => {
+    setVotedIds(getLocalVotes());
+  }, []);
 
   const fetchData = async () => {
     const { data } = await supabase
@@ -31,45 +47,49 @@ const SuggestionList = ({ stateSlug }: { stateSlug: string }) => {
       .order("upvote_count", { ascending: false });
 
     setSuggestions(data || []);
-
-    if (user) {
-      const { data: votes } = await supabase
-        .from("votes")
-        .select("suggestion_id")
-        .eq("user_id", user.id);
-      setUserVotes(new Set((votes || []).map((v) => v.suggestion_id)));
-    }
     setLoading(false);
   };
 
   useEffect(() => {
     fetchData();
-  }, [stateSlug, user]);
+  }, [stateSlug]);
 
   const toggleVote = async (suggestionId: string) => {
-    if (!user) {
-      toast.error("Sign in to vote");
-      return;
-    }
-
-    const hasVoted = userVotes.has(suggestionId);
+    const hasVoted = votedIds.has(suggestionId);
 
     if (hasVoted) {
-      await supabase.from("votes").delete().eq("suggestion_id", suggestionId).eq("user_id", user.id);
-      setUserVotes((prev) => {
-        const next = new Set(prev);
+      // Remove vote
+      const { error } = await supabase
+        .from("votes")
+        .delete()
+        .eq("suggestion_id", suggestionId)
+        .is("user_id", null);
+
+      if (!error) {
+        const next = new Set(votedIds);
         next.delete(suggestionId);
-        return next;
-      });
-      setSuggestions((prev) =>
-        prev.map((s) => (s.id === suggestionId ? { ...s, upvote_count: s.upvote_count - 1 } : s))
-      );
+        setVotedIds(next);
+        saveLocalVotes(next);
+        setSuggestions((prev) =>
+          prev.map((s) => (s.id === suggestionId ? { ...s, upvote_count: s.upvote_count - 1 } : s))
+        );
+      }
     } else {
-      await supabase.from("votes").insert({ suggestion_id: suggestionId, user_id: user.id });
-      setUserVotes((prev) => new Set(prev).add(suggestionId));
-      setSuggestions((prev) =>
-        prev.map((s) => (s.id === suggestionId ? { ...s, upvote_count: s.upvote_count + 1 } : s))
-      );
+      // Add vote
+      const { error } = await supabase
+        .from("votes")
+        .insert({ suggestion_id: suggestionId, user_id: null });
+
+      if (!error) {
+        const next = new Set(votedIds).add(suggestionId);
+        setVotedIds(next);
+        saveLocalVotes(next);
+        setSuggestions((prev) =>
+          prev.map((s) => (s.id === suggestionId ? { ...s, upvote_count: s.upvote_count + 1 } : s))
+        );
+      } else {
+        toast.error("Could not record vote");
+      }
     }
   };
 
@@ -123,7 +143,7 @@ const SuggestionList = ({ stateSlug }: { stateSlug: string }) => {
               <button
                 onClick={() => toggleVote(s.id)}
                 className={`flex flex-col items-center gap-1 shrink-0 pt-0.5 transition-colors ${
-                  userVotes.has(s.id) ? "text-primary" : "text-muted-foreground hover:text-primary"
+                  votedIds.has(s.id) ? "text-primary" : "text-muted-foreground hover:text-primary"
                 }`}
               >
                 <ThumbsUp className="w-4 h-4" />

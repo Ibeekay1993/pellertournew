@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
-import { Link } from "react-router-dom";
 import { Send } from "lucide-react";
 
 const categories = [
@@ -15,25 +13,10 @@ const categories = [
 ];
 
 const SuggestionForm = ({ stateSlug }: { stateSlug: string }) => {
-  const { user } = useAuth();
   const [category, setCategory] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [submitting, setSubmitting] = useState(false);
-
-  if (!user) {
-    return (
-      <div className="rounded-xl bg-card border border-border p-6 text-center">
-        <p className="text-muted-foreground text-sm mb-3">Sign in to submit suggestions</p>
-        <Link
-          to="/auth"
-          className="inline-flex items-center px-4 py-2 rounded-lg bg-primary text-primary-foreground font-display font-semibold text-sm hover:opacity-90 transition-opacity"
-        >
-          Sign In
-        </Link>
-      </div>
-    );
-  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,7 +25,7 @@ const SuggestionForm = ({ stateSlug }: { stateSlug: string }) => {
     setSubmitting(true);
     const { error } = await supabase.from("suggestions").insert({
       state_slug: stateSlug,
-      user_id: user.id,
+      user_id: null,
       category,
       title: title.trim(),
       description: description.trim() || null,

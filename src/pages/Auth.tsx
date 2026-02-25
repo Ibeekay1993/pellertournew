@@ -1,20 +1,24 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
-import { Lock, MapPin } from "lucide-react";
+import { Lock, Eye, EyeOff } from "lucide-react";
 
 const Auth = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password: password.trim(),
+    });
 
     if (error) {
       toast.error(error.message);
@@ -46,51 +50,54 @@ const Auth = () => {
     "w-full rounded-xl bg-muted border border-border px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all";
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4">
+    <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary/10 mb-4">
-            <Lock className="w-7 h-7 text-primary" />
-          </div>
-          <div className="flex items-center justify-center gap-2 mb-2">
-            <MapPin className="w-5 h-5 text-primary" />
-            <span className="font-display font-bold text-lg gradient-text">Peller Tour</span>
-          </div>
-          <h1 className="text-xl font-display font-bold text-foreground">Admin Login</h1>
-          <p className="text-sm text-muted-foreground mt-1">Restricted to administrators only</p>
+          <h1 className="text-3xl font-display font-bold text-foreground">Admin Access</h1>
+          <p className="text-muted-foreground">Peller State Tour Dashboard</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="rounded-2xl bg-card border border-border p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-muted-foreground mb-1.5">Email</label>
             <input
               type="email"
+              placeholder="Email address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              required
               className={inputClass}
-              placeholder="admin@example.com"
+              required
             />
           </div>
-          <div>
-            <label className="block text-xs font-medium text-muted-foreground mb-1.5">Password</label>
+          <div className="relative">
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
+              placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              className={inputClass + " pr-10"}
               required
-              className={inputClass}
-              placeholder="••••••••"
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground hover:text-foreground"
+            >
+              {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+            </button>
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-display font-semibold text-sm hover:opacity-90 transition-opacity disabled:opacity-50"
+            className="w-full inline-flex items-center justify-center gap-2 px-8 py-3 rounded-xl bg-primary text-primary-foreground font-display font-semibold text-base hover:opacity-90 transition-opacity disabled:opacity-50 box-glow"
           >
-            {loading ? "Signing in…" : "Sign In"}
+            {loading ? "Signing in..." : "Sign In"}
+            <Lock className="w-4 h-4" />
           </button>
         </form>
+
+        <p className="text-center text-xs text-muted-foreground mt-8">
+          This page is restricted to authorized administrators.
+        </p>
       </div>
     </div>
   );

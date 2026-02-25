@@ -10,6 +10,7 @@ const categories = [
   { value: "collab", label: "🤝 Person to Collab With" },
   { value: "event", label: "🎉 Event to Attend" },
   { value: "safety_tip", label: "🛡 Safety Tip" },
+  { value: "cultural_highlight", label: "⭐ Cultural Highlight" },
 ];
 
 const SuggestionForm = ({ stateSlug }: { stateSlug: string }) => {

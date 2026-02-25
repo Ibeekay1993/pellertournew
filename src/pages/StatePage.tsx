@@ -9,8 +9,8 @@ import { motion } from "framer-motion";
 import { ArrowLeft, MapPin, Sparkles, Star, MessageSquarePlus, Images } from "lucide-react";
 
 const StatePage = () => {
-  const { slug } = useParams();
-  const state = states.find((s) => s.slug === slug);
+  const { stateSlug } = useParams();
+  const state = states.find((s) => s.slug === stateSlug);
 
   if (!state) {
     return (
@@ -47,35 +47,20 @@ const StatePage = () => {
             </div>
           </motion.div>
 
-          {/* Highlights */}
+          {/* Cultural Highlights */}
           <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="mt-10">
             <h2 className="flex items-center gap-2 text-xl font-display font-semibold text-foreground mb-4">
               <Star className="w-5 h-5 text-secondary" /> Cultural Highlights
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {state.highlights.map((h) => (
-                <div key={h} className="rounded-xl bg-card border border-border p-4 text-center">
-                  <span className="text-sm font-medium text-foreground">{h}</span>
-                </div>
-              ))}
-            </div>
+            <SuggestionList stateSlug={state.slug} filter="cultural_highlight" />
           </motion.section>
 
-          {/* Suggested Activities */}
+          {/* Approved Fan Suggestions */}
           <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }} className="mt-10">
             <h2 className="flex items-center gap-2 text-xl font-display font-semibold text-foreground mb-4">
-              <Sparkles className="w-5 h-5 text-primary" /> Suggested Activities
+              <Sparkles className="w-5 h-5 text-primary" /> Approved Fan Suggestions
             </h2>
-            <div className="space-y-3">
-              {state.suggestedActivities.map((a, i) => (
-                <div key={i} className="flex items-start gap-3 rounded-xl bg-card border border-border p-4">
-                  <span className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-display font-bold text-sm shrink-0">
-                    {i + 1}
-                  </span>
-                  <span className="text-foreground text-sm">{a}</span>
-                </div>
-              ))}
-            </div>
+            <SuggestionList stateSlug={state.slug} />
           </motion.section>
 
           {/* Gallery */}
@@ -89,16 +74,9 @@ const StatePage = () => {
           {/* Fan Suggestions */}
           <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="mt-10">
             <h2 className="flex items-center gap-2 text-xl font-display font-semibold text-foreground mb-4">
-              <MessageSquarePlus className="w-5 h-5 text-primary" /> Fan Suggestions
+              <MessageSquarePlus className="w-5 h-5 text-primary" /> Suggest an Activity
             </h2>
-            <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-              <div className="lg:col-span-2">
-                <SuggestionForm stateSlug={state.slug} />
-              </div>
-              <div className="lg:col-span-3">
-                <SuggestionList stateSlug={state.slug} />
-              </div>
-            </div>
+            <SuggestionForm stateSlug={state.slug} />
           </motion.section>
 
           {/* CTA */}

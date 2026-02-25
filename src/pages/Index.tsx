@@ -6,28 +6,31 @@ import StateCard from "@/components/StateCard";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import heroBg from "@/assets/hero-bg.jpg";
+import HomePhotoGallery from "@/components/HomePhotoGallery";
+import GalleryPreviewCarousel from "@/components/GalleryPreviewCarousel";
 
 const Index = () => {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-[100dvh] bg-background overscroll-y-contain">
       <Navbar />
 
       {/* Hero */}
-      <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden pt-16">
+      <section className="relative min-h-[90dvh] flex items-center justify-center overflow-hidden bg-background">
         <div
-          className="absolute inset-0 bg-cover bg-center"
+          className="absolute inset-0 bg-cover bg-center z-0"
           style={{ backgroundImage: `url(${heroBg})` }}
         />
-        <div className="absolute inset-0 bg-background/70" />
-        <div className="relative z-10 container text-center px-4">
+        <div className="absolute inset-0 bg-background/90 z-0" />
+        <div className="relative z-10 container text-center px-4 pt-16">
           <motion.div
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7 }}
           >
-            <p className="text-primary font-semibold text-sm uppercase tracking-widest mb-4">
-              🇳🇬 The Movement Starts Here
-            </p>
+            <div className="flex items-center justify-center gap-3 text-sm font-medium text-primary uppercase mb-3">
+              <span>🇳🇬</span>
+              <span className="tracking-widest">The Movement Starts Here</span>
+            </div>
             <h1 className="text-4xl sm:text-6xl lg:text-7xl font-display font-bold leading-tight mb-6">
               <span className="gradient-text">Peller</span>{" "}
               <span className="text-foreground">Nigeria</span>
@@ -81,7 +84,7 @@ const Index = () => {
       </section>
 
       {/* Featured States */}
-      <section className="py-20">
+      <section className="py-8">
         <div className="container">
           <motion.div
             initial={{ opacity: 0 }}
@@ -97,7 +100,7 @@ const Index = () => {
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+          <div className="grid grid-cols-4 gap-2">
             {states.map((state, i) => (
               <StateCard key={state.slug} state={state} index={i} />
             ))}
@@ -108,11 +111,14 @@ const Index = () => {
               to="/states"
               className="inline-flex items-center gap-2 text-primary hover:underline font-medium"
             >
-              View all states <ArrowRight className="w-4 h-4" />
+              View all states <ArrowRight className="w-4h-4" />
             </Link>
           </div>
         </div>
       </section>
+
+      <GalleryPreviewCarousel />
+      <HomePhotoGallery />
 
       {/* CTA */}
       <section className="py-20 border-t border-border">

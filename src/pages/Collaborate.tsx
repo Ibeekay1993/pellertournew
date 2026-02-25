@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { states } from "@/data/states";
 import { useState } from "react";
 import { toast } from "sonner";
+import { supabase } from "@/lib/supabase";
 
 const categories = [
   "Streamer", "Comedian", "Musician", "Influencer", "Brand", "Event Host", "Content Creator", "Other",
@@ -25,19 +26,45 @@ const Collaborate = () => {
     bio: "",
     whyCollab: "",
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    toast.success("Application submitted! We'll be in touch soon. 🎉");
-    setFormData({
-      fullName: "", creatorName: "", state: "", city: "", category: "",
-      tiktok: "", instagram: "", youtube: "", phone: "", email: "",
-      audienceSize: "", bio: "", whyCollab: "",
+    setIsSubmitting(true);
+
+    const { error } = await supabase.from('collaborations').insert({
+        full_name: formData.fullName,
+        creator_name: formData.creatorName,
+        state: formData.state,
+        city: formData.city,
+        category: formData.category,
+        tiktok: formData.tiktok,
+        instagram: formData.instagram,
+        youtube: formData.youtube,
+        phone: formData.phone,
+        email: formData.email,
+        audience_size: formData.audienceSize,
+        bio: formData.bio,
+        why_collab: formData.whyCollab,
     });
+
+    setIsSubmitting(false);
+
+    if (error) {
+        console.error('Error submitting collaboration:', error);
+        toast.error(`Submission failed: ${error.message}`);
+    } else {
+        toast.success("Application submitted! We'll be in touch soon. 🎉");
+        setFormData({
+          fullName: "", creatorName: "", state: "", city: "", category: "",
+          tiktok: "", instagram: "", youtube: "", phone: "", email: "",
+          audienceSize: "", bio: "", whyCollab: "",
+        });
+    }
   };
 
   const inputClass =
@@ -147,9 +174,10 @@ const Collaborate = () => {
 
             <button
               type="submit"
-              className="w-full py-4 rounded-xl bg-primary text-primary-foreground font-display font-semibold text-base hover:opacity-90 transition-opacity box-glow"
+              disabled={isSubmitting}
+              className="w-full py-4 rounded-xl bg-primary text-primary-foreground font-display font-semibold text-base hover:opacity-90 transition-opacity box-glow disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Submit Application
+              {isSubmitting ? 'Submitting...' : 'Submit Application'}
             </button>
           </motion.form>
         </div>

@@ -14,7 +14,7 @@ const StateCard = ({ state, index }: { state: StateData; index: number }) => {
     >
       <Link
         to={`/states/${state.slug}`}
-        className="group flex items-center justify-center rounded-lg bg-card border border-border px-3 py-3 hover:border-primary/50 hover:bg-primary/5 transition-all duration-200 text-center"
+        className="group flex items-center justify-center h-14 rounded-lg bg-card border border-border px-3 hover:border-primary/50 hover:bg-primary/5 transition-all duration-200 text-center"
       >
         <span className="text-xs font-medium text-foreground group-hover:text-primary transition-colors leading-tight">
           {displayName}

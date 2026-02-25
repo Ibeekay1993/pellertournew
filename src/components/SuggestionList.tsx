@@ -13,6 +13,7 @@ const categoryLabels: Record<string, string> = {
   collab: "🤝 Collab",
   event: "🎉 Event",
   safety_tip: "🛡 Safety Tip",
+  cultural_highlight: "⭐ Cultural Highlight",
 };
 
 const SuggestionList = ({ stateSlug }: { stateSlug: string }) => {

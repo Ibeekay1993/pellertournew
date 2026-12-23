@@ -1,9 +1,9 @@
-
 import { Routes, Route } from 'react-router-dom';
 import Home from './pages/Index';
 import States from '@/pages/States';
 import StatePage from '@/pages/StatePage';
 import Collaborate from '@/pages/Collaborate';
+import Brands from '@/pages/Brands';
 import Auth from '@/pages/Auth';
 import AdminLayout from '@/layouts/AdminLayout';
 
@@ -19,30 +19,16 @@ function App() {
       <Route path="/" element={<Home />} />
       <Route path="/states" element={<States />} />
       <Route path="/states/:stateSlug" element={<StatePage />} />
+      <Route path="/brands" element={<Brands />} />
       <Route path="/collaborate" element={<Collaborate />} />
       <Route path="/auth" element={<Auth />} />
 
       {/* Admin Routes */}
-      <Route 
-        path="/admin" 
-        element={<AdminLayout><AdminDashboard /></AdminLayout>} 
-      />
-      <Route 
-        path="/admin/dashboard" 
-        element={<AdminLayout><AdminDashboard /></AdminLayout>} 
-      />
-      <Route 
-        path="/admin/gallery" 
-        element={<AdminLayout><AdminGallery /></AdminLayout>} 
-      />
-       <Route 
-        path="/admin/collaborations" 
-        element={<AdminLayout><AdminCollaborations /></AdminLayout>} 
-      />
-       <Route 
-        path="/admin/posts" 
-        element={<AdminLayout><AdminPosts /></AdminLayout>} 
-      />
+      <Route path="/admin" element={<AdminLayout><AdminDashboard /></AdminLayout>} />
+      <Route path="/admin/dashboard" element={<AdminLayout><AdminDashboard /></AdminLayout>} />
+      <Route path="/admin/gallery" element={<AdminLayout><AdminGallery /></AdminLayout>} />
+      <Route path="/admin/collaborations" element={<AdminLayout><AdminCollaborations /></AdminLayout>} />
+      <Route path="/admin/posts" element={<AdminLayout><AdminPosts /></AdminLayout>} />
     </Routes>
   );
 }
